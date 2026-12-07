@@ -1,31 +1,20 @@
-#include <chrono>
-#include <print>
-#include <system_error>
+#include <asio/io_context.hpp>
+#include <asio/ip/address.hpp>
+#include <asio/ip/tcp.hpp>
 
-#include "asio.hpp"
+#include "server.hpp"
+
+namespace {
+    constexpr auto address = "127.0.0.1";
+    constexpr auto port = 5555;
+}
 
 int main() {
-    using namespace std::chrono_literals;
-
     asio::io_context io;
-    asio::steady_timer t1(io, 3s), t2(io, 1s);
+    const asio::ip::tcp::endpoint endpoint{asio::ip::make_address(address), port};
 
-    t1.async_wait([](const std::error_code &ec) {
-        if (ec) {
-            std::println("timer error: {}", ec.message());
-            return;
-        }
-        std::println("hello world from t1");
-    });
+    ac::Server server{io, endpoint};
+    server.start();
 
-    t2.async_wait([](const std::error_code &ec) {
-        if (ec) {
-            std::println("timer error: {}", ec.message());
-            return;
-        }
-        std::println("hello world from t2");
-    });
-
-    std::println("waiting for timers...");
     io.run();
 }
